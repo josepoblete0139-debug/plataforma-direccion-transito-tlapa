@@ -3,41 +3,122 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>License Verification</title>
-    <style>
-        body { font-family: Arial, sans-serif; }
-        .container { max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ccc; }
-        h1 { text-align: center; }
-        label { display: block; margin: 10px 0 5px; }
-        input[type='text'], input[type='submit'] { width: 100%; padding: 10px; }
-        .result { margin-top: 20px; }
-    </style>
+    <title>License Management System</title>
+    <script>
+        // Check for local storage support
+        if (typeof(Storage) === 'undefined') {
+            alert('Sorry, your browser does not support Web Storage...');
+        }
+
+        // Initialization
+        window.onload = function() {
+            displayLicenses();
+        };
+
+        function addLicense() {
+            let name = document.getElementById('name').value;
+            let licenseNumber = document.getElementById('licenseNumber').value;
+            let documentNumber = document.getElementById('documentNumber').value;
+            let category = document.getElementById('category').value;
+            let expirationDate = document.getElementById('expirationDate').value;
+            let email = document.getElementById('email').value;
+
+            if (name && licenseNumber && documentNumber && category && expirationDate && email) {
+                let licenses = getLicenses();
+                licenses.push({ name, licenseNumber, documentNumber, category, expirationDate, email });
+                localStorage.setItem('licenses', JSON.stringify(licenses));
+                displayLicenses();
+                clearInputs();
+            } else {
+                alert('Please fill in all fields.');
+            }
+        }
+
+        function getLicenses() {
+            let licenses = localStorage.getItem('licenses');
+            return licenses ? JSON.parse(licenses) : [];
+        }
+
+        function displayLicenses() {
+            let licenses = getLicenses();
+            let licensesList = document.getElementById('licensesList');
+            licensesList.innerHTML = '';
+
+            licenses.forEach((license, index) => {
+                licensesList.innerHTML += `<div>\n` +
+                    `<p><strong>Name:</strong> ${license.name}</p>\n` +
+                    `<p><strong>License Number:</strong> ${license.licenseNumber}</p>\n` +
+                    `<p><strong>Document Number:</strong> ${license.documentNumber}</p>\n` +
+                    `<p><strong>Category:</strong> ${license.category}</p>\n` +
+                    `<p><strong>Expiration Date:</strong> ${license.expirationDate}</p>\n` +
+                    `<p><strong>Email:</strong> ${license.email}</p>\n` +
+                    `<button onclick='editLicense(${index})'>Edit</button>\n` +
+                    `<button onclick='deleteLicense(${index})'>Delete</button>\n` +
+                `</div><hr>`;
+            });
+        }
+
+        function deleteLicense(index) {
+            let licenses = getLicenses();
+            licenses.splice(index, 1);
+            localStorage.setItem('licenses', JSON.stringify(licenses));
+            displayLicenses();
+        }
+
+        function editLicense(index) {
+            let licenses = getLicenses();
+            let license = licenses[index];
+            document.getElementById('name').value = license.name;
+            document.getElementById('licenseNumber').value = license.licenseNumber;
+            document.getElementById('documentNumber').value = license.documentNumber;
+            document.getElementById('category').value = license.category;
+            document.getElementById('expirationDate').value = license.expirationDate;
+            document.getElementById('email').value = license.email;
+            deleteLicense(index);
+        }
+
+        function clearInputs() {
+            document.getElementById('name').value = '';
+            document.getElementById('licenseNumber').value = '';
+            document.getElementById('documentNumber').value = '';
+            document.getElementById('category').value = '';
+            document.getElementById('expirationDate').value = '';
+            document.getElementById('email').value = '';
+        }
+
+        function searchLicenses() {
+            let filter = document.getElementById('searchBar').value.toLowerCase();
+            let licenses = getLicenses();
+            let licensesList = document.getElementById('licensesList');
+            licensesList.innerHTML = '';
+
+            licenses.filter(license => license.name.toLowerCase().includes(filter) || license.licenseNumber.toLowerCase().includes(filter)).forEach((license, index) => {
+                licensesList.innerHTML += `<div>\n` +
+                    `<p><strong>Name:</strong> ${license.name}</p>\n` +
+                    `<p><strong>License Number:</strong> ${license.licenseNumber}</p>\n` +
+                    `<p><strong>Document Number:</strong> ${license.documentNumber}</p>\n` +
+                    `<p><strong>Category:</strong> ${license.category}</p>\n` +
+                    `<p><strong>Expiration Date:</strong> ${license.expirationDate}</p>\n` +
+                    `<p><strong>Email:</strong> ${license.email}</p>\n` +
+                    `<button onclick='editLicense(${index})'>Edit</button>\n` +
+                    `<button onclick='deleteLicense(${index})'>Delete</button>\n` +
+                `</div><hr>`;
+            });
+        }
+    </script>
 </head>
 <body>
-    <div class="container">
-        <h1>License Verification</h1>
-        <form id="licenseForm">
-            <label for="license">Enter your license key:</label>
-            <input type="text" id="license" name="license" placeholder="XXXX-XXXX-XXXX-XXXX" required>
-            <input type="submit" value="Verify">
-        </form>
-        <div class="result" id="result" style="display:none;"></div>
-    </div>
-    <script>
-        document.getElementById('licenseForm').onsubmit = function(e) {
-            e.preventDefault();
-            const licenseKey = document.getElementById('license').value;
-            const validLicenses = ["ABCD-EFGH-IJKL-MNOP", "QRST-UVWX-YZAB-CDEF"]; // Sample valid license keys
-            const resultDiv = document.getElementById('result');
-            if (validLicenses.includes(licenseKey)) {
-                resultDiv.innerHTML = '✅ License is valid!';
-                resultDiv.style.color = 'green';
-            } else {
-                resultDiv.innerHTML = '❌ License is invalid!';
-                resultDiv.style.color = 'red';
-            }
-            resultDiv.style.display = 'block';
-        };
-    </script>
+    <h1>License Management System</h1>
+    <input type="text" id="searchBar" placeholder="Search licenses..." onkeyup="searchLicenses()" />
+    <h2>Add New License</h2>
+    <input type="text" id="name" placeholder="Name" />
+    <input type="text" id="licenseNumber" placeholder="License Number" />
+    <input type="text" id="documentNumber" placeholder="Document Number" />
+    <input type="text" id="category" placeholder="Category" />
+    <input type="date" id="expirationDate" placeholder="Expiration Date" />
+    <input type="email" id="email" placeholder="Email" />
+    <button onclick="addLicense()">Add License</button>
+    <h2>Existing Licenses</h2>
+    <div id="licensesList"></div>
 </body>
 </html>
